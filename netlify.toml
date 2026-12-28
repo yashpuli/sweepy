@@ -1,6 +1,16 @@
-# Sweepy is plain files: nothing to build and no server code.
+# Finds Sweepy wherever it was uploaded (any folder, or still zipped) and publishes it.
 [build]
-  publish = "sweepy/public"
+  publish = "_site"
+  command = '''
+rm -rf _site _unzipped
+find_site() { find . -name words.csv -not -path "./.git/*" -not -path "./_site/*" | while read -r f; do d=$(dirname "$f"); if [ -f "$d/index.html" ] && [ -f "$d/app.js" ]; then echo "$d"; break; fi; done; }
+S=$(find_site)
+if [ -z "$S" ]; then find . -name "*.zip" -not -path "./.git/*" | while read -r z; do unzip -qo "$z" -d _unzipped; done; S=$(find_site); fi
+if [ -z "$S" ]; then echo "SWEEPY FILES NOT FOUND. This is everything in the repository:"; find . -type f -not -path "./.git/*"; exit 1; fi
+echo "Found Sweepy in: $S"
+for f in index.html app.js demo.js recog.js letters.js engine.js worker.js words.csv meanings.csv; do if [ ! -s "$S/$f" ]; then echo "MISSING FILE: $f"; exit 1; fi; done
+mkdir _site && cp "$S"/*.html "$S"/*.js "$S"/*.csv _site/
+'''
 
 [[headers]]
   for = "/*"
