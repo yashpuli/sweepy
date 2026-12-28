@@ -1,11 +1,13 @@
-# Finds Sweepy wherever it was uploaded (any folder, or still zipped) and publishes it.
+# Publishes the newest Sweepy zip in the repository. With no zip, it uses the loose files.
 [build]
   publish = "_site"
   command = '''
 rm -rf _site _unzipped
-find_site() { find . -name words.csv -not -path "./.git/*" -not -path "./_site/*" | while read -r f; do d=$(dirname "$f"); if [ -f "$d/index.html" ] && [ -f "$d/app.js" ]; then echo "$d"; break; fi; done; }
-S=$(find_site)
-if [ -z "$S" ]; then find . -name "*.zip" -not -path "./.git/*" | while read -r z; do unzip -qo "$z" -d _unzipped; done; S=$(find_site); fi
+mkdir -p _unzipped
+find_site() { find "$1" -name words.csv -not -path "./.git/*" -not -path "./_unzipped/*" | while read -r f; do d=$(dirname "$f"); if [ -f "$d/index.html" ] && [ -f "$d/app.js" ]; then echo "$d"; break; fi; done; }
+n=0; find . -name "*.zip" -not -path "./.git/*" | while read -r z; do n=$((n+1)); unzip -qo "$z" -d "_unzipped/$n"; done
+NEW=""; for d in _unzipped/*/; do [ -d "$d" ] || continue; c=$(find_site "$d"); [ -n "$c" ] || continue; if [ -z "$NEW" ] || [ "$c/index.html" -nt "$NEW/index.html" ]; then NEW="$c"; fi; done
+S="$NEW"; if [ -z "$S" ]; then S=$(find_site .); fi
 if [ -z "$S" ]; then echo "SWEEPY FILES NOT FOUND. This is everything in the repository:"; find . -type f -not -path "./.git/*"; exit 1; fi
 echo "Found Sweepy in: $S"
 for f in index.html app.js demo.js recog.js letters.js engine.js worker.js words.csv meanings.csv; do if [ ! -s "$S/$f" ]; then echo "MISSING FILE: $f"; exit 1; fi; done
