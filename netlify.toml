@@ -11,13 +11,13 @@ S="$NEW"; if [ -z "$S" ]; then S=$(find_site .); fi
 if [ -z "$S" ]; then echo "SWEEPY FILES NOT FOUND. This is everything in the repository:"; find . -type f -not -path "./.git/*"; exit 1; fi
 echo "Found Sweepy in: $S"
 for f in index.html app.js demo.js recog.js letters.js engine.js worker.js words.csv meanings.csv; do if [ ! -s "$S/$f" ]; then echo "MISSING FILE: $f"; exit 1; fi; done
-mkdir _site && cp "$S"/*.html "$S"/*.js "$S"/*.csv _site/
+mkdir _site && cp -r "$S"/. _site/
+for g in google*.html; do if [ -f "$g" ]; then cp "$g" _site/; echo "Added Google verification file: $g"; fi; done
 '''
 
 [[headers]]
   for = "/*"
   [headers.values]
-    X-Robots-Tag = "noindex"
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "no-referrer"
 
