@@ -1,0 +1,16 @@
+# Sweepy is plain files: nothing to build and no server code.
+[build]
+  publish = "sweepy/public"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Robots-Tag = "noindex"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "no-referrer"
+
+# The dictionary is the only large download, so browsers keep it for 30 days.
+[[headers]]
+  for = "/*.csv"
+  [headers.values]
+    Cache-Control = "public, max-age=2592000"
